@@ -1,0 +1,2502 @@
+{
+ "meta": {
+  "title": "Network Atlas",
+  "org": "Northstar Enterprise",
+  "preparedBy": "Security Architecture",
+  "updated": "2026-11-26",
+  "revision": 1,
+  "note": "Sample register drawn from the Northstar reference network. Every figure on every sheet is worked out from these records.",
+  "defaultAction": "deny",
+  "intraSubnet": "allow",
+  "servicePorts": {
+   "SMB": 445,
+   "RDP": 3389,
+   "WinRM": 5985,
+   "SSH": 22,
+   "HTTPS": 443,
+   "HTTP": 80,
+   "LDAP": 389,
+   "Kerberos": 88,
+   "DNS": 53,
+   "PostgreSQL": 5432,
+   "SQL": 1433,
+   "RPC": 135
+  },
+  "lateralServices": [
+   "SMB",
+   "RDP",
+   "WinRM",
+   "SSH",
+   "RPC",
+   "PostgreSQL",
+   "SQL"
+  ],
+  "domainPrivileges": [
+   "domain-admin"
+  ],
+  "crownKinds": [
+   "directory",
+   "database"
+  ],
+  "coverageTarget": 90,
+  "activePlacement": "PL-01",
+  "scopeName": "CDE",
+  "scopeLong": "Cardholder data environment",
+  "scopeData": "Account data",
+  "reviewMonths": 6,
+  "deviceReviewMonths": 6,
+  "review": {
+   "reviewedBy": "J. Okafor, network security lead",
+   "reviewedOn": "2026-09-14",
+   "approvedBy": "M. Reyes, CISO",
+   "approvedOn": "2026-09-18",
+   "nextReview": "2027-03-14",
+   "revision": 1
+  },
+  "frameworks": [
+   "pci",
+   "hitrust",
+   "soc2",
+   "iso",
+   "nist"
+  ],
+  "layout": {},
+  "views": [],
+  "stages": [],
+  "notebook": []
+ },
+ "sites": [
+  {
+   "id": "ST-01",
+   "name": "Headquarters",
+   "kind": "Office",
+   "latitude": 41.88,
+   "longitude": -87.63
+  },
+  {
+   "id": "ST-02",
+   "name": "Colocation",
+   "kind": "Data centre",
+   "latitude": 40.71,
+   "longitude": -74.01
+  },
+  {
+   "id": "ST-03",
+   "name": "Branch",
+   "kind": "Office",
+   "latitude": 34.05,
+   "longitude": -118.24
+  }
+ ],
+ "siteLinks": [
+  {
+   "id": "SL-01",
+   "from": "ST-01",
+   "to": "ST-02",
+   "label": "Backbone circuit"
+  },
+  {
+   "id": "SL-02",
+   "from": "ST-01",
+   "to": "ST-03",
+   "label": "Branch circuit"
+  }
+ ],
+ "subnets": [
+  {
+   "id": "SN-01",
+   "name": "User network",
+   "cidr": "10.10.10.0/24",
+   "zone": "Zone 01",
+   "site": "ST-01",
+   "trust": "user",
+   "kind": "wired",
+   "scope": "out"
+  },
+  {
+   "id": "SN-02",
+   "name": "Server network",
+   "cidr": "10.10.20.0/24",
+   "zone": "Zone 02",
+   "site": "ST-02",
+   "trust": "server",
+   "kind": "wired",
+   "scope": "connected"
+  },
+  {
+   "id": "SN-03",
+   "name": "Restricted network",
+   "cidr": "10.10.30.0/24",
+   "zone": "Zone 03",
+   "site": "ST-02",
+   "trust": "restricted",
+   "kind": "wired",
+   "scope": "in"
+  },
+  {
+   "id": "SN-04",
+   "name": "Internet",
+   "cidr": "0.0.0.0/0",
+   "zone": "Untrusted",
+   "trust": "external",
+   "kind": "internet",
+   "scope": "out"
+  },
+  {
+   "id": "SN-05",
+   "name": "Web DMZ",
+   "cidr": "10.10.5.0/24",
+   "zone": "DMZ",
+   "site": "ST-02",
+   "trust": "dmz",
+   "kind": "wired",
+   "scope": "connected"
+  },
+  {
+   "id": "SN-06",
+   "name": "Guest wireless",
+   "cidr": "172.16.50.0/24",
+   "zone": "Guest",
+   "site": "ST-01",
+   "trust": "external",
+   "kind": "wireless",
+   "scope": "out"
+  },
+  {
+   "id": "SN-07",
+   "name": "Payment processor",
+   "cidr": "203.0.113.0/24",
+   "zone": "Third party",
+   "trust": "external",
+   "kind": "partner",
+   "scope": "out"
+  },
+  {
+   "id": "SN-08",
+   "name": "Branch office",
+   "cidr": "10.90.1.0/24",
+   "zone": "Branch",
+   "site": "ST-03",
+   "trust": "user",
+   "kind": "wired",
+   "scope": "out"
+  }
+ ],
+ "vlans": [
+  {
+   "id": "VL-10",
+   "tag": 10,
+   "name": "User access",
+   "subnets": [
+    "SN-01"
+   ],
+   "description": "Finance and operations endpoints."
+  },
+  {
+   "id": "VL-20",
+   "tag": 20,
+   "name": "Application services",
+   "subnets": [
+    "SN-02"
+   ],
+   "description": "Application, web and file services."
+  },
+  {
+   "id": "VL-30",
+   "tag": 30,
+   "name": "Restricted infrastructure",
+   "subnets": [
+    "SN-03"
+   ],
+   "description": "Directory, database and privileged infrastructure."
+  },
+  {
+   "id": "VL-50",
+   "tag": 50,
+   "name": "Web DMZ",
+   "subnets": [
+    "SN-05"
+   ],
+   "description": "Public checkout front end."
+  },
+  {
+   "id": "VL-60",
+   "tag": 60,
+   "name": "Guest wireless",
+   "subnets": [
+    "SN-06"
+   ],
+   "description": "Visitor Wi-Fi, internet only."
+  }
+ ],
+ "hosts": [
+  {
+   "id": "HS-001",
+   "name": "WS-FIN-01",
+   "address": "10.10.10.21",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "RDP",
+    "SMB"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Finance workstation. Initial attacker foothold from a phishing attachment."
+  },
+  {
+   "id": "HS-002",
+   "name": "WS-OPS-02",
+   "address": "10.10.10.34",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "RDP",
+    "SMB"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Operations workstation with access to the internal application tier."
+  },
+  {
+   "id": "HS-003",
+   "name": "JUMP-01",
+   "address": "10.10.10.10",
+   "subnet": "SN-01",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "RDP",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Administrative jump host bridging user and server networks."
+  },
+  {
+   "id": "HS-004",
+   "name": "WEB-01",
+   "address": "10.10.20.11",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Ubuntu 22.04 LTS",
+   "services": [
+    "HTTPS",
+    "SSH"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Internal web application frontend."
+  },
+  {
+   "id": "HS-005",
+   "name": "APP-01",
+   "address": "10.10.20.20",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Payment application. Takes card details from the checkout and sends them for authorisation.",
+   "scope": "in"
+  },
+  {
+   "id": "HS-006",
+   "name": "FILE-01",
+   "address": "10.10.20.30",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "SMB",
+    "RPC"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Shared finance and operations file storage."
+  },
+  {
+   "id": "HS-007",
+   "name": "DC-01",
+   "address": "10.10.30.10",
+   "subnet": "SN-03",
+   "kind": "directory",
+   "os": "Windows Server 2022",
+   "services": [
+    "LDAP",
+    "Kerberos",
+    "DNS"
+   ],
+   "owner": "",
+   "criticality": "Critical",
+   "description": "Primary domain controller."
+  },
+  {
+   "id": "HS-008",
+   "name": "DB-PROD-01",
+   "address": "10.10.30.21",
+   "subnet": "SN-03",
+   "kind": "database",
+   "os": "Ubuntu 22.04 LTS",
+   "services": [
+    "PostgreSQL",
+    "SSH"
+   ],
+   "owner": "",
+   "criticality": "Critical",
+   "description": "Order and settlement database. Stores truncated PANs and tokens."
+  },
+  {
+   "id": "HS-009",
+   "name": "VAULT-01",
+   "address": "10.10.30.50",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Rocky Linux 9",
+   "services": [
+    "HTTPS"
+   ],
+   "owner": "",
+   "criticality": "Critical",
+   "description": "Restricted enterprise credential vault."
+  },
+  {
+   "id": "HS-010",
+   "name": "WS-04",
+   "address": "10.10.10.104",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 04."
+  },
+  {
+   "id": "HS-011",
+   "name": "WS-05",
+   "address": "10.10.10.105",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 05."
+  },
+  {
+   "id": "HS-012",
+   "name": "WS-06",
+   "address": "10.10.10.106",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 06."
+  },
+  {
+   "id": "HS-013",
+   "name": "WS-07",
+   "address": "10.10.10.107",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 07."
+  },
+  {
+   "id": "HS-014",
+   "name": "WS-08",
+   "address": "10.10.10.108",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 08."
+  },
+  {
+   "id": "HS-015",
+   "name": "WS-09",
+   "address": "10.10.10.109",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 09."
+  },
+  {
+   "id": "HS-016",
+   "name": "WS-10",
+   "address": "10.10.10.110",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 10."
+  },
+  {
+   "id": "HS-017",
+   "name": "WS-11",
+   "address": "10.10.10.111",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 11."
+  },
+  {
+   "id": "HS-018",
+   "name": "WS-12",
+   "address": "10.10.10.112",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 12."
+  },
+  {
+   "id": "HS-019",
+   "name": "WS-13",
+   "address": "10.10.10.113",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 13."
+  },
+  {
+   "id": "HS-020",
+   "name": "WS-14",
+   "address": "10.10.10.114",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 14."
+  },
+  {
+   "id": "HS-021",
+   "name": "WS-15",
+   "address": "10.10.10.115",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 15."
+  },
+  {
+   "id": "HS-022",
+   "name": "WS-16",
+   "address": "10.10.10.116",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 16."
+  },
+  {
+   "id": "HS-023",
+   "name": "WS-17",
+   "address": "10.10.10.117",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 17."
+  },
+  {
+   "id": "HS-024",
+   "name": "WS-18",
+   "address": "10.10.10.118",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 18."
+  },
+  {
+   "id": "HS-025",
+   "name": "WS-19",
+   "address": "10.10.10.119",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 19."
+  },
+  {
+   "id": "HS-026",
+   "name": "WS-20",
+   "address": "10.10.10.120",
+   "subnet": "SN-01",
+   "kind": "workstation",
+   "os": "Windows 11 Enterprise",
+   "services": [
+    "SMB",
+    "RDP"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar users inventory host 20."
+  },
+  {
+   "id": "HS-027",
+   "name": "SRV-04",
+   "address": "10.10.20.104",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 04."
+  },
+  {
+   "id": "HS-028",
+   "name": "SRV-05",
+   "address": "10.10.20.105",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 05."
+  },
+  {
+   "id": "HS-029",
+   "name": "SRV-06",
+   "address": "10.10.20.106",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 06."
+  },
+  {
+   "id": "HS-030",
+   "name": "SRV-07",
+   "address": "10.10.20.107",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 07."
+  },
+  {
+   "id": "HS-031",
+   "name": "SRV-08",
+   "address": "10.10.20.108",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 08."
+  },
+  {
+   "id": "HS-032",
+   "name": "SRV-09",
+   "address": "10.10.20.109",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 09."
+  },
+  {
+   "id": "HS-033",
+   "name": "SRV-10",
+   "address": "10.10.20.110",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 10."
+  },
+  {
+   "id": "HS-034",
+   "name": "SRV-11",
+   "address": "10.10.20.111",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 11."
+  },
+  {
+   "id": "HS-035",
+   "name": "SRV-12",
+   "address": "10.10.20.112",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 12."
+  },
+  {
+   "id": "HS-036",
+   "name": "SRV-13",
+   "address": "10.10.20.113",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 13."
+  },
+  {
+   "id": "HS-037",
+   "name": "SRV-14",
+   "address": "10.10.20.114",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 14."
+  },
+  {
+   "id": "HS-038",
+   "name": "SRV-15",
+   "address": "10.10.20.115",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 15."
+  },
+  {
+   "id": "HS-039",
+   "name": "SRV-16",
+   "address": "10.10.20.116",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 16."
+  },
+  {
+   "id": "HS-040",
+   "name": "SRV-17",
+   "address": "10.10.20.117",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 17."
+  },
+  {
+   "id": "HS-041",
+   "name": "SRV-18",
+   "address": "10.10.20.118",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 18."
+  },
+  {
+   "id": "HS-042",
+   "name": "SRV-19",
+   "address": "10.10.20.119",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 19."
+  },
+  {
+   "id": "HS-043",
+   "name": "SRV-20",
+   "address": "10.10.20.120",
+   "subnet": "SN-02",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar services inventory host 20."
+  },
+  {
+   "id": "HS-044",
+   "name": "CORE-04",
+   "address": "10.10.30.104",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 04."
+  },
+  {
+   "id": "HS-045",
+   "name": "CORE-05",
+   "address": "10.10.30.105",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 05."
+  },
+  {
+   "id": "HS-046",
+   "name": "CORE-06",
+   "address": "10.10.30.106",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 06."
+  },
+  {
+   "id": "HS-047",
+   "name": "CORE-07",
+   "address": "10.10.30.107",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 07."
+  },
+  {
+   "id": "HS-048",
+   "name": "CORE-08",
+   "address": "10.10.30.108",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 08."
+  },
+  {
+   "id": "HS-049",
+   "name": "CORE-09",
+   "address": "10.10.30.109",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 09."
+  },
+  {
+   "id": "HS-050",
+   "name": "CORE-10",
+   "address": "10.10.30.110",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 10."
+  },
+  {
+   "id": "HS-051",
+   "name": "CORE-11",
+   "address": "10.10.30.111",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 11."
+  },
+  {
+   "id": "HS-052",
+   "name": "CORE-12",
+   "address": "10.10.30.112",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 12."
+  },
+  {
+   "id": "HS-053",
+   "name": "CORE-13",
+   "address": "10.10.30.113",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 13."
+  },
+  {
+   "id": "HS-054",
+   "name": "CORE-14",
+   "address": "10.10.30.114",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 14."
+  },
+  {
+   "id": "HS-055",
+   "name": "CORE-15",
+   "address": "10.10.30.115",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 15."
+  },
+  {
+   "id": "HS-056",
+   "name": "CORE-16",
+   "address": "10.10.30.116",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 16."
+  },
+  {
+   "id": "HS-057",
+   "name": "CORE-17",
+   "address": "10.10.30.117",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 17."
+  },
+  {
+   "id": "HS-058",
+   "name": "CORE-18",
+   "address": "10.10.30.118",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 18."
+  },
+  {
+   "id": "HS-059",
+   "name": "CORE-19",
+   "address": "10.10.30.119",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 19."
+  },
+  {
+   "id": "HS-060",
+   "name": "CORE-20",
+   "address": "10.10.30.120",
+   "subnet": "SN-03",
+   "kind": "server",
+   "os": "Windows Server 2022",
+   "services": [
+    "HTTPS",
+    "WinRM"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Northstar core inventory host 20."
+  },
+  {
+   "id": "HS-061",
+   "name": "DC-BACKUP-02",
+   "address": "10.10.30.12",
+   "subnet": "SN-03",
+   "kind": "decoy",
+   "os": "Windows Server 2022 (decoy)",
+   "services": [
+    "LDAP",
+    "Kerberos"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Instrumented directory decoy with a planted backup service credential.",
+   "technique": "Credential deception"
+  },
+  {
+   "id": "HS-062",
+   "name": "FILE-BACKUP-02",
+   "address": "10.10.20.32",
+   "subnet": "SN-02",
+   "kind": "decoy",
+   "os": "Windows Server 2022 (decoy)",
+   "services": [
+    "SMB"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Decoy SMB file server containing synthetic finance backup artifacts.",
+   "technique": "Service deception"
+  },
+  {
+   "id": "HS-063",
+   "name": "PORTAL-DEV-02",
+   "address": "10.10.10.41",
+   "subnet": "SN-01",
+   "kind": "decoy",
+   "os": "Ubuntu 22.04 LTS (decoy)",
+   "services": [
+    "HTTPS"
+   ],
+   "owner": "",
+   "criticality": "",
+   "description": "Instrumented replica of the internal operations portal.",
+   "technique": "Application deception"
+  },
+  {
+   "id": "HS-064",
+   "name": "Customers",
+   "address": "any",
+   "subnet": "SN-04",
+   "kind": "external",
+   "os": "",
+   "services": [
+    "HTTPS",
+    "HTTP"
+   ],
+   "owner": "",
+   "description": "Shoppers on the public internet."
+  },
+  {
+   "id": "HS-065",
+   "name": "PAY-GW",
+   "address": "203.0.113.40",
+   "subnet": "SN-07",
+   "kind": "external",
+   "os": "",
+   "services": [
+    "HTTPS"
+   ],
+   "owner": "Payment processor",
+   "description": "The acquirer’s authorisation and tokenisation API."
+  },
+  {
+   "id": "HS-066",
+   "name": "WEB-DMZ-01",
+   "address": "10.10.5.20",
+   "subnet": "SN-05",
+   "kind": "server",
+   "os": "Ubuntu 24.04",
+   "services": [
+    "HTTPS"
+   ],
+   "owner": "E-commerce",
+   "criticality": "High",
+   "scope": "in",
+   "description": "Checkout page. Card details pass through it."
+  },
+  {
+   "id": "HS-067",
+   "name": "Guest devices",
+   "address": "172.16.50.0/24",
+   "subnet": "SN-06",
+   "kind": "external",
+   "os": "",
+   "services": [],
+   "owner": "",
+   "description": "Visitors’ phones and laptops."
+  }
+ ],
+ "devices": [
+  {
+   "id": "ND-01",
+   "name": "EDGE-FW-01",
+   "kind": "firewall",
+   "vendor": "Palo Alto Networks",
+   "model": "PA-3220",
+   "address": "10.10.0.1",
+   "site": "ST-02",
+   "interfaces": [
+    "SN-04",
+    "SN-05",
+    "SN-07"
+   ],
+   "links": [
+    "ND-02"
+   ],
+   "nsc": true,
+   "configReviewed": "2026-08-20",
+   "owner": "Network security",
+   "description": "Internet edge. Terminates the DMZ and the processor link."
+  },
+  {
+   "id": "ND-02",
+   "name": "CORE-FW-01",
+   "kind": "firewall",
+   "vendor": "Fortinet",
+   "model": "FortiGate 600F",
+   "address": "10.10.0.2",
+   "site": "ST-02",
+   "interfaces": [
+    "SN-01",
+    "SN-02",
+    "SN-03"
+   ],
+   "links": [
+    "ND-01",
+    "ND-04"
+   ],
+   "nsc": true,
+   "configReviewed": "2026-04-02",
+   "owner": "Network security",
+   "description": "Internal segmentation between the user, server and restricted networks."
+  },
+  {
+   "id": "ND-03",
+   "name": "CORE-SW-01",
+   "kind": "switch",
+   "vendor": "Juniper Networks",
+   "model": "EX4400",
+   "address": "10.10.0.3",
+   "site": "ST-02",
+   "interfaces": [
+    "SN-02",
+    "SN-03"
+   ],
+   "links": [],
+   "nsc": false,
+   "owner": "Infrastructure",
+   "description": "Carries VLANs 20 and 30 to the core firewall. Does not route."
+  },
+  {
+   "id": "ND-04",
+   "name": "WLC-01",
+   "kind": "wireless",
+   "vendor": "Cisco",
+   "model": "Catalyst 9800-L",
+   "address": "10.10.0.4",
+   "site": "ST-01",
+   "interfaces": [
+    "SN-06"
+   ],
+   "links": [
+    "ND-02"
+   ],
+   "nsc": false,
+   "owner": "Infrastructure",
+   "description": "Guest SSID, tunnelled to the core firewall."
+  },
+  {
+   "id": "ND-05",
+   "name": "BRANCH-RTR-01",
+   "kind": "router",
+   "vendor": "Juniper Networks",
+   "model": "SRX300",
+   "address": "10.90.1.1",
+   "site": "ST-03",
+   "interfaces": [
+    "SN-08"
+   ],
+   "links": [
+    "ND-02"
+   ],
+   "nsc": false,
+   "owner": "Infrastructure",
+   "description": "Branch router on the branch circuit back to the colocation core."
+  }
+ ],
+ "rules": [
+  {
+   "id": "FW-001",
+   "action": "allow",
+   "source": "VL-10",
+   "dest": "VL-20",
+   "port": 445,
+   "protocol": "TCP",
+   "description": "Finance share exception.",
+   "device": "ND-02",
+   "justification": "Finance users map the shared finance drive.",
+   "approvedBy": "Change board CHG-2211"
+  },
+  {
+   "id": "FW-002",
+   "action": "deny",
+   "source": "VL-10",
+   "dest": "VL-30",
+   "port": "*",
+   "protocol": "ANY",
+   "description": "Direct user-to-core access denied.",
+   "device": "ND-02"
+  },
+  {
+   "id": "FW-003",
+   "action": "allow",
+   "source": "VL-20",
+   "dest": "VL-30",
+   "port": 389,
+   "protocol": "TCP",
+   "description": "Application directory authentication.",
+   "device": "ND-02"
+  },
+  {
+   "id": "FW-004",
+   "action": "allow",
+   "source": "VL-20",
+   "dest": "VL-30",
+   "port": 5432,
+   "protocol": "TCP",
+   "description": "Production database service exception.",
+   "device": "ND-02",
+   "justification": "Payment application reads and writes the order database.",
+   "approvedBy": "Change board CHG-2154"
+  },
+  {
+   "id": "FW-005",
+   "action": "allow",
+   "source": "SN-04",
+   "dest": "HS-066",
+   "port": 443,
+   "protocol": "TCP",
+   "device": "ND-01",
+   "justification": "Public checkout.",
+   "approvedBy": "Change board CHG-2101",
+   "description": "Internet to the checkout page."
+  },
+  {
+   "id": "FW-006",
+   "action": "allow",
+   "source": "HS-066",
+   "dest": "HS-005",
+   "port": 443,
+   "protocol": "TCP",
+   "device": "ND-02",
+   "justification": "Checkout posts card details to the payment application.",
+   "approvedBy": "Change board CHG-2101",
+   "description": "DMZ to the payment application."
+  },
+  {
+   "id": "FW-007",
+   "action": "allow",
+   "source": "HS-005",
+   "dest": "SN-07",
+   "port": 443,
+   "protocol": "TCP",
+   "device": "ND-01",
+   "justification": "Authorisation requests to the acquirer.",
+   "approvedBy": "Change board CHG-2101",
+   "description": "Payment application to the processor."
+  },
+  {
+   "id": "FW-008",
+   "action": "allow",
+   "source": "HS-008",
+   "dest": "HS-006",
+   "port": 445,
+   "protocol": "TCP",
+   "device": "ND-02",
+   "description": "Nightly settlement report to the file share."
+  },
+  {
+   "id": "FW-009",
+   "action": "allow",
+   "source": "VL-60",
+   "dest": "SN-04",
+   "port": 443,
+   "protocol": "TCP",
+   "device": "ND-02",
+   "justification": "Guest internet access.",
+   "approvedBy": "Change board CHG-1980",
+   "description": "Guest wireless to the internet."
+  },
+  {
+   "id": "FW-010",
+   "action": "deny",
+   "source": "VL-60",
+   "dest": "any",
+   "port": "*",
+   "protocol": "ANY",
+   "device": "ND-02",
+   "description": "Guest wireless reaches nothing else."
+  }
+ ],
+ "flows": [
+  {
+   "id": "DF-01",
+   "name": "Card entry",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-064",
+   "to": "HS-066",
+   "service": "HTTPS",
+   "encrypted": true,
+   "encryption": "TLS 1.2 or later",
+   "purpose": "Shoppers enter card details on the checkout page."
+  },
+  {
+   "id": "DF-02",
+   "name": "Checkout to payment application",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-066",
+   "to": "HS-005",
+   "service": "HTTPS",
+   "encrypted": true,
+   "encryption": "Mutual TLS",
+   "purpose": "The checkout posts the card details for authorisation."
+  },
+  {
+   "id": "DF-03",
+   "name": "Authorisation request",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-005",
+   "to": "HS-065",
+   "service": "HTTPS",
+   "encrypted": true,
+   "encryption": "TLS 1.2 or later",
+   "purpose": "Authorisation and tokenisation with the acquirer."
+  },
+  {
+   "id": "DF-04",
+   "name": "Token callback",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-065",
+   "to": "HS-005",
+   "service": "HTTPS",
+   "encrypted": true,
+   "encryption": "TLS 1.2 or later",
+   "purpose": "The acquirer returns the token and the result."
+  },
+  {
+   "id": "DF-05",
+   "name": "Order record",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-005",
+   "to": "HS-008",
+   "service": "PostgreSQL",
+   "encrypted": true,
+   "encryption": "TLS, verified certificate",
+   "purpose": "Stores the order with a truncated PAN and the token."
+  },
+  {
+   "id": "DF-06",
+   "name": "Settlement report",
+   "data": "Account data",
+   "scoped": true,
+   "from": "HS-008",
+   "to": "HS-006",
+   "service": "SMB",
+   "encrypted": false,
+   "purpose": "Nightly report for finance reconciliation."
+  },
+  {
+   "id": "DF-07",
+   "name": "Directory sign-in",
+   "data": "Service account credentials",
+   "scoped": false,
+   "from": "HS-005",
+   "to": "HS-007",
+   "service": "LDAP",
+   "encrypted": false,
+   "purpose": "The payment application signs in to the directory."
+  }
+ ],
+ "trust": [
+  {
+   "id": "TR-01",
+   "from": "HS-001",
+   "to": "HS-006",
+   "protocol": "SMB",
+   "description": "Finance share access"
+  },
+  {
+   "id": "TR-02",
+   "from": "HS-001",
+   "to": "HS-003",
+   "protocol": "RDP",
+   "description": "Administrative session"
+  },
+  {
+   "id": "TR-03",
+   "from": "HS-002",
+   "to": "HS-004",
+   "protocol": "HTTPS",
+   "description": "Internal application access"
+  },
+  {
+   "id": "TR-04",
+   "from": "HS-003",
+   "to": "HS-005",
+   "protocol": "WinRM",
+   "description": "Remote administration"
+  },
+  {
+   "id": "TR-05",
+   "from": "HS-004",
+   "to": "HS-005",
+   "protocol": "HTTPS",
+   "description": "Application service connection"
+  },
+  {
+   "id": "TR-06",
+   "from": "HS-006",
+   "to": "HS-005",
+   "protocol": "SMB",
+   "description": "Service account trust"
+  },
+  {
+   "id": "TR-07",
+   "from": "HS-005",
+   "to": "HS-007",
+   "protocol": "LDAP",
+   "description": "Domain authentication"
+  },
+  {
+   "id": "TR-08",
+   "from": "HS-005",
+   "to": "HS-008",
+   "protocol": "SQL",
+   "description": "Database service access"
+  },
+  {
+   "id": "TR-09",
+   "from": "HS-007",
+   "to": "HS-009",
+   "protocol": "HTTPS",
+   "description": "Privileged vault access"
+  },
+  {
+   "id": "TR-10",
+   "from": "HS-001",
+   "to": "HS-062",
+   "protocol": "SMB",
+   "description": "Finance backup lure"
+  },
+  {
+   "id": "TR-11",
+   "from": "HS-005",
+   "to": "HS-061",
+   "protocol": "LDAP",
+   "description": "Planted service credential"
+  },
+  {
+   "id": "TR-12",
+   "from": "HS-001",
+   "to": "HS-063",
+   "protocol": "HTTPS",
+   "description": "Replica portal link"
+  }
+ ],
+ "principals": [
+  {
+   "id": "PR-01",
+   "name": "NORTHSTAR\\j.chen",
+   "kind": "user",
+   "privilege": "standard-user",
+   "description": "Finance department user."
+  },
+  {
+   "id": "PR-02",
+   "name": "NORTHSTAR\\ops.admin",
+   "kind": "user",
+   "privilege": "local-admin",
+   "description": "Operations administrator."
+  },
+  {
+   "id": "PR-03",
+   "name": "svc_web",
+   "kind": "service",
+   "privilege": "service",
+   "description": "Internal frontend service."
+  },
+  {
+   "id": "PR-04",
+   "name": "NORTHSTAR\\svc_app",
+   "kind": "service",
+   "privilege": "service",
+   "description": "Application and reporting service."
+  },
+  {
+   "id": "PR-05",
+   "name": "NORTHSTAR\\administrator",
+   "kind": "user",
+   "privilege": "domain-admin",
+   "description": "Privileged domain administration."
+  },
+  {
+   "id": "PR-06",
+   "name": "NORTHSTAR\\svc_backup",
+   "kind": "service",
+   "privilege": "service",
+   "description": "Planted backup service identity.",
+   "honey": true
+  }
+ ],
+ "holdings": [
+  {
+   "principal": "PR-01",
+   "host": "HS-001",
+   "privilege": "standard-user",
+   "storage": "Interactive logon",
+   "session": "SP-01",
+   "id": "HD-01",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-006",
+   "privilege": "standard-user",
+   "storage": "SMB session",
+   "session": "SP-01",
+   "id": "HD-02",
+   "windows": []
+  },
+  {
+   "principal": "PR-02",
+   "host": "HS-002",
+   "privilege": "local-admin",
+   "storage": "Kerberos ticket",
+   "session": "SP-02",
+   "id": "HD-03",
+   "windows": []
+  },
+  {
+   "principal": "PR-02",
+   "host": "HS-003",
+   "privilege": "local-admin",
+   "storage": "Remote administration",
+   "session": "SP-02",
+   "id": "HD-04",
+   "windows": [
+    "TW-01"
+   ]
+  },
+  {
+   "principal": "PR-03",
+   "host": "HS-004",
+   "privilege": "service",
+   "storage": "Service configuration",
+   "session": "SP-03",
+   "id": "HD-05",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-005",
+   "privilege": "service",
+   "storage": "Service logon",
+   "session": "SP-03",
+   "id": "HD-06",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-006",
+   "privilege": "service",
+   "storage": "Deployment configuration",
+   "session": "SP-03",
+   "id": "HD-07",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-008",
+   "privilege": "service",
+   "storage": "Database session",
+   "session": "SP-03",
+   "id": "HD-08",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-007",
+   "privilege": "domain-admin",
+   "storage": "Privileged ticket",
+   "session": "SP-02",
+   "id": "HD-09",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-009",
+   "privilege": "domain-admin",
+   "storage": "Vault session",
+   "session": "SP-02",
+   "id": "HD-10",
+   "windows": []
+  },
+  {
+   "principal": "PR-06",
+   "host": "HS-062",
+   "privilege": "service",
+   "storage": "Synthetic configuration file",
+   "session": "SP-04",
+   "id": "HD-11",
+   "windows": []
+  },
+  {
+   "principal": "PR-06",
+   "host": "HS-061",
+   "privilege": "service",
+   "storage": "Decoy directory logon",
+   "session": "SP-04",
+   "id": "HD-12",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-005",
+   "privilege": "domain-admin",
+   "storage": "Cached logon left by patching",
+   "session": "SP-02",
+   "id": "HD-13",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-010",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-14",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-011",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-15",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-012",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-16",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-013",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-17",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-014",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-18",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-015",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-19",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-016",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-20",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-017",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-21",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-018",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-22",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-019",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-23",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-020",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-24",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-021",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-25",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-022",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-26",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-023",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-27",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-024",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-28",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-025",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-29",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-026",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-30",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-027",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-31",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-028",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-32",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-029",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-33",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-030",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-34",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-031",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-35",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-032",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-36",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-033",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-37",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-034",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-38",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-035",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-39",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-036",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-40",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-037",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-41",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-038",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-42",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-039",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-43",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-040",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-44",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-041",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-45",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-042",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-46",
+   "windows": []
+  },
+  {
+   "principal": "PR-04",
+   "host": "HS-043",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-47",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-044",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-48",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-045",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-49",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-046",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-50",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-047",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-51",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-048",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-52",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-049",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-53",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-050",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-54",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-051",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-55",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-052",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-56",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-053",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-57",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-054",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-58",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-055",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-59",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-056",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-60",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-057",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-61",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-058",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-62",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-059",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-63",
+   "windows": []
+  },
+  {
+   "principal": "PR-05",
+   "host": "HS-060",
+   "privilege": "domain-admin",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-64",
+   "windows": []
+  },
+  {
+   "principal": "PR-01",
+   "host": "HS-062",
+   "privilege": "standard-user",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-65",
+   "windows": []
+  },
+  {
+   "principal": "PR-03",
+   "host": "HS-063",
+   "privilege": "service",
+   "storage": "Recorded on host",
+   "session": "",
+   "id": "HD-66",
+   "windows": []
+  }
+ ],
+ "sessions": [
+  {
+   "id": "SP-01",
+   "name": "Standard interactive",
+   "principals": [
+    "PR-01"
+   ],
+   "hosts": [
+    "HS-001",
+    "HS-006"
+   ],
+   "durationMinutes": 480,
+   "delegation": false,
+   "description": "Eight-hour user session with delegation disabled."
+  },
+  {
+   "id": "SP-02",
+   "name": "Privileged administration",
+   "principals": [
+    "PR-02",
+    "PR-05"
+   ],
+   "hosts": [
+    "HS-002",
+    "HS-003",
+    "HS-007",
+    "HS-009"
+   ],
+   "durationMinutes": 60,
+   "delegation": false,
+   "description": "One-hour administration session with delegation disabled."
+  },
+  {
+   "id": "SP-03",
+   "name": "Application service",
+   "principals": [
+    "PR-03",
+    "PR-04"
+   ],
+   "hosts": [
+    "HS-004",
+    "HS-005",
+    "HS-006",
+    "HS-008"
+   ],
+   "durationMinutes": 1440,
+   "delegation": true,
+   "description": "Service session with constrained delegation enabled."
+  },
+  {
+   "id": "SP-04",
+   "name": "Instrumented backup",
+   "principals": [
+    "PR-06"
+   ],
+   "hosts": [
+    "HS-062",
+    "HS-061"
+   ],
+   "durationMinutes": 30,
+   "delegation": false,
+   "description": "Synthetic backup identity session, never a production account."
+  }
+ ],
+ "sensors": [
+  {
+   "id": "SE-01",
+   "name": "Endpoint collector",
+   "kind": "endpoint",
+   "description": "Process and session events."
+  },
+  {
+   "id": "SE-02",
+   "name": "Network tap",
+   "kind": "network",
+   "description": "Service corridor traffic."
+  },
+  {
+   "id": "SE-03",
+   "name": "Identity audit",
+   "kind": "identity",
+   "description": "Directory authentication events."
+  }
+ ],
+ "placements": [
+  {
+   "id": "PL-01",
+   "name": "Service corridor",
+   "assignments": [
+    {
+     "sensor": "SE-01",
+     "hosts": [
+      "HS-001",
+      "HS-002",
+      "HS-003"
+     ],
+     "subnets": []
+    },
+    {
+     "sensor": "SE-02",
+     "hosts": [],
+     "subnets": [
+      "SN-02"
+     ]
+    },
+    {
+     "sensor": "SE-03",
+     "hosts": [
+      "HS-007",
+      "HS-009"
+     ],
+     "subnets": []
+    }
+   ]
+  },
+  {
+   "id": "PL-02",
+   "name": "Enterprise visibility",
+   "assignments": [
+    {
+     "sensor": "SE-01",
+     "hosts": [],
+     "subnets": [
+      "SN-01"
+     ]
+    },
+    {
+     "sensor": "SE-02",
+     "hosts": [],
+     "subnets": [
+      "SN-02"
+     ]
+    },
+    {
+     "sensor": "SE-03",
+     "hosts": [],
+     "subnets": [
+      "SN-03"
+     ]
+    }
+   ]
+  }
+ ],
+ "footholds": [
+  {
+   "id": "FH-01",
+   "name": "Phishing on WS-FIN-01",
+   "host": "HS-001",
+   "access": "Standard user"
+  }
+ ],
+ "objectives": [
+  {
+   "id": "OB-01",
+   "name": "Domain administrator",
+   "host": "HS-007"
+  }
+ ],
+ "personas": [
+  {
+   "id": "PE-01",
+   "name": "Commodity ransomware crew",
+   "tooling": "commodity",
+   "opsec": 0.2,
+   "patience": 12,
+   "greed": 0.7,
+   "decoyAware": 0.1,
+   "harvest": 0.8,
+   "description": "Phishing kit, off-the-shelf loaders and credential dumpers. Fast and noisy."
+  },
+  {
+   "id": "PE-02",
+   "name": "Careful intruder",
+   "tooling": "living-off-the-land",
+   "opsec": 0.6,
+   "patience": 25,
+   "greed": 0.4,
+   "decoyAware": 0.4,
+   "harvest": 0.9,
+   "description": "Uses the tools already on the hosts and moves slowly."
+  },
+  {
+   "id": "PE-03",
+   "name": "Red team",
+   "tooling": "custom",
+   "opsec": 0.7,
+   "patience": 30,
+   "greed": 0.5,
+   "decoyAware": 0.6,
+   "harvest": 1,
+   "description": "Custom implants and a habit of checking for decoys."
+  }
+ ],
+ "decoySets": [
+  {
+   "id": "DS-01",
+   "name": "Every recorded decoy",
+   "hosts": [
+    "HS-061",
+    "HS-062",
+    "HS-063"
+   ],
+   "principals": [
+    "PR-06"
+   ],
+   "description": "The full deception layer."
+  },
+  {
+   "id": "DS-02",
+   "name": "No deception",
+   "hosts": [],
+   "principals": [],
+   "description": "Sensors alone."
+  },
+  {
+   "id": "DS-03",
+   "name": "Backup share and its credential",
+   "hosts": [
+    "HS-062"
+   ],
+   "principals": [
+    "PR-06"
+   ],
+   "description": "The lure beside the file server only."
+  }
+ ],
+ "runs": [],
+ "windows": [
+  {
+   "id": "TW-01",
+   "name": "Business hours",
+   "when": "Weekdays 08:00 to 18:00",
+   "description": "Administrators are signed in to their jump host."
+  },
+  {
+   "id": "TW-02",
+   "name": "Overnight",
+   "when": "Every day 18:00 to 08:00",
+   "description": "Interactive sessions are closed."
+  }
+ ],
+ "scenarios": [],
+ "acceptances": []
+}

@@ -1,0 +1,83 @@
+/* Contrast: text colours that pass WCAG AA (4.5:1) on every sheet, in every module. The family
+   palette keeps its brighter green, amber and orange for fills, bars and borders, where 3:1 is
+   enough; text drawn in those tones switches to the darker shades here. Kelly green throughout, no blue.
+   Generated from the modules' stylesheets by the audit fix of Nov. 27, 2026; extend it when a
+   module adds a rule that colours text with --tL or --tH. */
+
+body #aa, body #tpa, body #dfa, body #ai, body #net, body #crypto, body #cont, body #pol, body #iam { --muted: #5f6b5f; --g2: #26760e; --tLt: #7a5d05; --tHt: #b8401a; --tXt: #6b7066; }
+body #aa[data-plate="night"], body #tpa[data-plate="night"], body #dfa[data-plate="night"], body #ai[data-plate="night"], body #net[data-plate="night"], body #crypto[data-plate="night"], body #cont[data-plate="night"], body #pol[data-plate="night"], body #iam[data-plate="night"] { --muted: #7d8c7a; --g2: #4cbb17; --tLt: #cfae45; --tHt: #e0662a; --tXt: #8f968b; }
+body #aa .sev-Medium,
+body #aa[data-plate="night"] .ob-part,
+body #ai .sev-Medium,
+body #ai[data-plate="night"] .ob-part,
+body #ai[data-plate="night"] .warnc,
+body #cont .s3,
+body #cont .sev-Medium,
+body #cont[data-plate="night"] .ob-part,
+body #cont[data-plate="night"] .tone.t-warning,
+body #cont[data-plate="night"] .warnc,
+body #crypto .sev-Medium,
+body #crypto[data-plate="night"] .anum.t-warning,
+body #crypto[data-plate="night"] .ob-part,
+body #crypto[data-plate="night"] .sigc.t-warning,
+body #crypto[data-plate="night"] .tone.t-warning,
+body #crypto[data-plate="night"] .warnc,
+body #dfa .sev-Medium,
+body #dfa[data-plate="night"] .ob-part,
+body #dfa[data-plate="night"] .warnc,
+body #iam .sev-Medium,
+body #iam[data-plate="night"] .ob-part,
+body #iam[data-plate="night"] .sensn,
+body #iam[data-plate="night"] .tone.t-warning,
+body #iam[data-plate="night"] .warnc,
+body #net .sev-Medium,
+body #net[data-plate="night"] .ob-part,
+body #net[data-plate="night"] .warnc,
+body #pol .sev-Medium,
+body #pol[data-plate="night"] .ob-part,
+body #pol[data-plate="night"] .tone.t-warning,
+body #pol[data-plate="night"] .warnc,
+body #tpa .sev-Medium,
+body #tpa[data-plate="night"] .ob-part,
+body #tpa[data-plate="night"] .rs-Moderate,
+body #tpa[data-plate="night"] .warnc { color: var(--tLt); }
+body #aa .sev-High,
+body #ai .sev-High,
+body #cont .s2,
+body #cont .sev-High,
+body #crypto .sev-High,
+body #dfa .sev-High,
+body #iam .sev-High,
+body #net .sev-High,
+body #pol .sev-High,
+body #tpa .sev-High { color: var(--tHt); }
+
+/* keyboard: a focused map node or KPI shows where it is */
+body .atlas svg [data-sel]:focus-visible { outline: 2px solid var(--g2); outline-offset: 2px; }
+body .atlas .kpi:focus-visible, body .atlas .view:focus-visible { outline: 2px solid var(--g2); outline-offset: -2px; }
+body .atlas .view:focus:not(:focus-visible) { outline: none; }
+/* the title block's revision line wraps rather than being cut short */
+body #aa .tb .sub, body #tpa .tb .sub, body #dfa .tb .sub, body #ai .tb .sub, body #net .tb .sub, body #crypto .tb .sub, body #cont .tb .sub, body #pol .tb .sub, body #iam .tb .sub { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* the last pairs the scan found: critical tags and primary buttons at night, risk scores,
+   warning text on tinted rows, and native selects at night */
+body #aa[data-plate="night"] .sev-Critical, body #tpa[data-plate="night"] .sev-Critical, body #dfa[data-plate="night"] .sev-Critical, body #ai[data-plate="night"] .sev-Critical, body #net[data-plate="night"] .sev-Critical, body #crypto[data-plate="night"] .sev-Critical, body #cont[data-plate="night"] .sev-Critical, body #pol[data-plate="night"] .sev-Critical, body #iam[data-plate="night"] .sev-Critical { color: #ffffff; }
+body #aa[data-plate="night"] .btn.pri, body #tpa[data-plate="night"] .btn.pri, body #dfa[data-plate="night"] .btn.pri, body #ai[data-plate="night"] .btn.pri, body #net[data-plate="night"] .btn.pri, body #crypto[data-plate="night"] .btn.pri, body #cont[data-plate="night"] .btn.pri, body #pol[data-plate="night"] .btn.pri, body #iam[data-plate="night"] .btn.pri, body #aa[data-plate="night"] #addbtn, body #tpa[data-plate="night"] #addbtn, body #dfa[data-plate="night"] #addbtn, body #ai[data-plate="night"] #addbtn, body #net[data-plate="night"] #addbtn, body #crypto[data-plate="night"] #addbtn, body #cont[data-plate="night"] #addbtn, body #pol[data-plate="night"] #addbtn, body #iam[data-plate="night"] #addbtn { color: #0b100c; }
+body #aa[data-plate="night"] .rs-Critical, body #tpa[data-plate="night"] .rs-Critical, body #dfa[data-plate="night"] .rs-Critical, body #ai[data-plate="night"] .rs-Critical, body #net[data-plate="night"] .rs-Critical, body #crypto[data-plate="night"] .rs-Critical, body #cont[data-plate="night"] .rs-Critical, body #pol[data-plate="night"] .rs-Critical, body #iam[data-plate="night"] .rs-Critical, body #aa[data-plate="night"] .tone.t-critical, body #tpa[data-plate="night"] .tone.t-critical, body #dfa[data-plate="night"] .tone.t-critical, body #ai[data-plate="night"] .tone.t-critical, body #net[data-plate="night"] .tone.t-critical, body #crypto[data-plate="night"] .tone.t-critical, body #cont[data-plate="night"] .tone.t-critical, body #pol[data-plate="night"] .tone.t-critical, body #iam[data-plate="night"] .tone.t-critical { color: #e46a88; }
+body #aa .rs-High, body #tpa .rs-High, body #dfa .rs-High, body #ai .rs-High, body #net .rs-High, body #crypto .rs-High, body #cont .rs-High, body #pol .rs-High, body #iam .rs-High { color: var(--tHt); }
+/* a Low risk label in kelly green reads at 4.1:1 on the sheet; the deeper green reads at 5.4:1 */
+body #aa .rs-Low, body #tpa .rs-Low, body #dfa .rs-Low, body #ai .rs-Low, body #net .rs-Low, body #crypto .rs-Low, body #cont .rs-Low, body #pol .rs-Low, body #iam .rs-Low { color: var(--g2); }
+body #aa .warnc, body #tpa .warnc, body #dfa .warnc, body #ai .warnc, body #net .warnc, body #crypto .warnc, body #cont .warnc, body #pol .warnc, body #iam .warnc { color: var(--tLt); }
+body #aa[data-plate="night"] .warnc, body #tpa[data-plate="night"] .warnc, body #dfa[data-plate="night"] .warnc, body #ai[data-plate="night"] .warnc, body #net[data-plate="night"] .warnc, body #crypto[data-plate="night"] .warnc, body #cont[data-plate="night"] .warnc, body #pol[data-plate="night"] .warnc, body #iam[data-plate="night"] .warnc { color: var(--tLt); }
+body #aa, body #tpa, body #dfa, body #ai, body #net, body #crypto, body #cont, body #pol, body #iam { --warn: #a33f16; }
+body #aa[data-plate="night"], body #tpa[data-plate="night"], body #dfa[data-plate="night"], body #ai[data-plate="night"], body #net[data-plate="night"], body #crypto[data-plate="night"], body #cont[data-plate="night"], body #pol[data-plate="night"], body #iam[data-plate="night"] { --warn: #e0662a; }
+body #aa[data-plate="night"] select, body #tpa[data-plate="night"] select, body #dfa[data-plate="night"] select, body #ai[data-plate="night"] select, body #net[data-plate="night"] select, body #crypto[data-plate="night"] select, body #cont[data-plate="night"] select, body #pol[data-plate="night"] select, body #iam[data-plate="night"] select { background-color: var(--sheet); color: var(--ink); }
+
+/* the AI Deployment schematic's ids, sub-lines, tags and legend come up to the 10px standard */
+body #ai svg.sch text { font-size: 10px; }
+
+/* the Crypto Atlas's Critical band on the night plate: white reads at 5.4:1 on its red */
+body #crypto[data-plate="night"] .band.b-Critical { color: #fff; }
+/* a dimmed filter bar is inert: it takes no clicks or focus while the sheet ignores filters */
+.bar.filters .fset { display: contents; }
+.bar.filters .fset[inert] { pointer-events: none; }
