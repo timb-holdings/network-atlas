@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { api, download, inDesktop } from '../../api';
 import type { Client, ClientRef, Revision } from '../../types';
-import { AA, asCore, type Any, type AtlasCore, type Ctx } from './ui';
+import { AA, asCore, notThisRegister, type Any, type AtlasCore, type Ctx } from './ui';
 import { setTip } from './tip';
 import { noScripts } from './register';
 import './shell.css';
@@ -118,6 +118,17 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
   const loadHistory = useCallback(() => { api().Revisions().then(r => setHistory((r || []).slice().sort((a, b) => b.rev - a.rev))).catch(() => setHistory([])); }, []);
   useEffect(loadHistory, [rev]);
   useEffect(() => { if (flashMsg) { const t = setTimeout(() => setFlash(null), 6000); return () => clearTimeout(t); } }, [flashMsg]);
+
+  // on a sheet that ignores filters, the filter controls are inert (no clicks, no focus); add and
+  // import stay live. Set on each control, so they stay the bar's own children and keep its layout
+  const filtersEl = useRef<HTMLDivElement>(null);
+  // Import JSON on the bar hands the file to the Data sheet, which checks and applies it
+  const jsonFile = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const bar = filtersEl.current; if (!bar || !A) return;
+    const off = ['data', 'revisions', 'settings'].concat(cfg.noFilter || []).indexOf(A.st.view) >= 0;
+    Array.from(bar.children).forEach(el => { if (el.classList.contains('adds')) return; if (off) el.setAttribute('inert', ''); else el.removeAttribute('inert'); });
+  });
 
   // every map node a pick can open is a tab stop that Enter opens, with a name a screen
   // reader reads; and the file panel's headings sit one level under the sheet's
@@ -234,6 +245,19 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
   if (!A || !ctx) return <div id={cfg.dom} className="atlas"><p className="mono-muted" style={{ padding: 16 }}>Drawing the atlas…</p></div>;
   const st = A.st, DB = A.DB, m = DB.meta;
   const dirty = A.isDirty(), nPend = dirty ? A.diffLines(A.BASE, DB).length : 0;
+  // JSON edited or pasted on the Data sheet counts for nothing until it is applied: say so, and offer it here
+  let pasted = false;
+  if (st.draft != null) { try { pasted = JSON.stringify(JSON.parse(st.draft)) !== JSON.stringify(DB); } catch { pasted = true; } }
+  const applyPasted = () => {
+    let o: Any;
+    try { o = JSON.parse(st.draft); } catch (e) { st.msg = ['err', 'Not valid JSON: ' + (e as Error).message]; ctx.go('data'); return; }
+    const wrong = notThisRegister(DB, o); if (wrong) { st.msg = ['err', wrong]; ctx.go('data'); return; }
+    const errs: string[] = A.validate(o);
+    if (errs.length) { st.msg = ['err', A.plural(errs.length, 'problem') + ' found; nothing applied.\n' + errs.slice(0, 16).join('\n') + (errs.length > 16 ? '\n...' : '')]; ctx.go('data'); return; }
+    if (!o.history) o.history = DB.history;
+    A.DB = A.normalise(o); if (st.sel && !A.kindOf(st.sel)) st.sel = null;
+    st.draft = null; st.msg = null; ctx.changed(); setFlash({ t: 'Applied. Save to keep it.' });
+  };
   const vi = cfg.views.findIndex(v => v[0] === st.view) + 1;
   const noFilter = ['data', 'revisions', 'settings'].concat(cfg.noFilter || []).indexOf(st.view) >= 0;
   const flag = cfg.flag || ['flag', 'Critical and high findings only'];
@@ -267,7 +291,7 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
   return (
     <AA.Provider value={ctx}>
       <div id={cfg.dom} className={'atlas' + (desktop ? ' desktop' : '')} data-plate={st.plate} ref={root} onKeyDown={onKey} onClick={onClick}>
-        <header className="tb" id="tb">
+        <header className="tb" id="tb" style={{ '--kpis': cfg.kpis(A).length } as React.CSSProperties}>
           {cfg.title ? cfg.title(A, rev) : <div><div className="lbl">{cfg.lbl} · {m.org}</div><div className="ttl">{m.title} <i>{cfg.sub}</i></div><div className="sub">Prepared by {m.preparedBy} · Rev. {rev} · {A.fmtD(m.updated || '')}</div></div>}
           {cfg.kpis(A).map(([k, l, n, extra, bad, t]) =>
             <div key={k} className="kpi" data-tip={t} role="button" tabIndex={0} onClick={() => applyKpi(k)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); applyKpi(k); } }}><div className="lbl">{l}</div><div className={'num' + (bad ? ' bad' : '')}>{n}{' '}<small>{extra}</small></div></div>)}
@@ -280,21 +304,19 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
           <span className="tabsp" />
           <span className="savebar" id="savebar">
             {flashMsg ? <span className={flashMsg.k === 'err' ? 'bad' : 'good'}>{flashMsg.t}</span>
+              : pasted ? <><span className="bad">● JSON on the Data sheet not applied yet</span> <button className="btn pri" type="button" onClick={applyPasted}>Apply it</button></>
               : !dirty ? <span className="mono-muted">Rev. {rev} saved</span>
                 : <><span className="bad">● {A.plural(nPend, 'unsaved change')}</span> <button className="btn pri" type="button" onClick={() => ctx.save((st.revnote || '').trim())}>Save revision {rev + 1}</button></>}
           </span>
           <button className="btn sm exportbtn" type="button" onClick={() => ctx.exportDialog()}>Export</button>
         </nav>
-        <div className={'bar filters' + (noFilter ? ' dim' : '')} id="filters">
-          {/* on a sheet that ignores filters they are inert (no clicks, no focus); add and import stay live */}
-          <span className="fset" {...(noFilter ? { inert: '', 'aria-disabled': true } : {})}>
+        <div className={'bar filters' + (noFilter ? ' dim' : '')} id="filters" ref={filtersEl}>
           <label>Find <input type="search" id="fq" placeholder={cfg.findHint || (cfg.id === 'app' ? 'ID, name, model, owner' : 'ID, vendor, service, owner')} autoComplete="off" value={q} onChange={e => setQ(e.target.value)} /></label>
           <Filters set={set} />
           <label className="chk"><input type="checkbox" id={cfg.flag ? 'fgap' : 'fflag'} checked={!!st[flag[0]]} onChange={e => set(flag[0], e.target.checked)} /> {flag[1]}</label>
           <button className="btn" id="fclr" type="button" onClick={() => { clear(); force(); }}>Clear</button>
           <span className="count" id="fcount">{cfg.count(A)}</span>
-          </span>
-          <span className="adds"><button className="btn" type="button" onClick={ctx.importCSV}>{cfg.importLabel}</button>
+          <span className="adds"><button className="btn" type="button" onClick={ctx.importCSV}>{cfg.importLabel}</button><button className="btn" type="button" id="importjson" data-tip="Open a saved register (a JSON file this atlas exported) in place of the one on screen; checked first, and it stays unsaved until you save" onClick={async () => { if (!desktop) { jsonFile.current?.click(); return; } try { const t = await api().OpenTextFile('Choose a saved register (JSON)', '*.json'); if (t) { st.pendingImport = t; ctx.go('data'); } } catch (e) { onError(e); } }}>Import JSON</button><input ref={jsonFile} type="file" accept=".json,application/json" hidden aria-label="Register JSON file" tabIndex={-1} onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; st.pendingImport = await f.text(); ctx.go('data'); }} />
             {cfg.addButtons ? cfg.addKinds.map(x => <button key={x[0]} className="btn" type="button" onClick={() => ctx.openForm(x[0], null)}>{x[1]}</button>) : <span className="addmenu"><button className="btn pri" type="button" id="addbtn" aria-haspopup="true" aria-expanded={menu} onClick={() => setMenu(o => !o)}>+ Add ▾</button>
               {menu ? <span className="menu" id="addmenu" role="menu" onKeyDown={menuKey}>
                 {cfg.addKinds.map((x, i) => <button key={x[0]} type="button" role="menuitem" autoFocus={i === 0} onClick={() => ctx.openForm(x[0], null)}>{x[1]}</button>)}</span> : null}

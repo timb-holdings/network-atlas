@@ -1,9 +1,9 @@
 // Sheet A, register data, and Sheet 08, revisions (web/js/08-store.js), in React.
 // Saving and the revision history belong to the client: a save here saves the
 // whole client as one sealed revision, and the history is the client's.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api } from '../../api';
-import { Btn, SheetHead, Tab, useAA, WEB, type Any } from './ui';
+import { Btn, notThisRegister, SheetHead, Tab, useAA, WEB, type Any } from './ui';
 
 export interface DataSheetProps {
   schema?: ReactNode;
@@ -24,6 +24,7 @@ export function DataSheet({ schema, summary, acts, decode, title, hint }: DataSh
   const msg = (kind: string, t: string) => { st.msg = [kind, t]; redraw(); };
   const set = (t: string) => { st.draft = t; redraw(); };
   const take = (o: Any, how: string) => {
+    const wrong = notThisRegister(DB, o, (title || '').replace(/^Choose an? /, '').replace(/ register$/, '') || undefined); if (wrong) { msg('err', wrong); return; }
     const errs = A.validate(o);
     if (errs.length) { msg('err', A.plural(errs.length, 'problem') + ' found; nothing applied.\n' + errs.slice(0, 16).join('\n') + (errs.length > 16 ? '\n...' : '')); return; }
     if (!o.history) o.history = DB.history;
@@ -40,16 +41,22 @@ export function DataSheet({ schema, summary, acts, decode, title, hint }: DataSh
     else msg('', 'Select the text and copy it with your keyboard.');
   };
   const discard = () => { A.DB = A.normalise(A.clone(A.BASE)); st.draft = null; if (st.sel && !A.kindOf(st.sel)) st.sel = null; changed(); msg('ok', 'Back to saved revision.'); };
-  const importJSON = async () => {
-    let t = await openText(title || 'Choose an Application Atlas register', '*.json'); if (!t) return;
+  // the desktop app opens a file through its own dialog; a web page through the browser's
+  const fileIn = useRef<HTMLInputElement>(null);
+  const importJSON = async (fromFile?: string) => {
+    let t = fromFile ?? (desktop ? await openText(title || 'Choose an Application Atlas register', '*.json') : null);
+    if (t == null && !desktop) { fileIn.current?.click(); return; }
+    if (!t) return;
     if (decode) { try { t = await decode(t); } catch (e) { msg('err', (e as Error)?.message || String(e)); return; } if (t == null) return; }
     let o; try { o = JSON.parse(t); } catch (e) { msg('err', 'Not valid JSON: ' + (e as Error).message); return; }
     take(o, 'Imported.');
   };
+  // a file chosen with Import JSON on the bar arrives here
+  useEffect(() => { if (st.pendingImport != null) { const t = st.pendingImport; st.pendingImport = null; importJSON(t); } });
   const exportJSON = async () => { try { const p = await saveFile(A.fileStem() + '.json', JSON.stringify(DB, null, 1)); if (p) msg('ok', 'Exported to ' + p); } catch (e) { msg('err', 'Export failed: ' + e); } };
   return (
     <div className="page" style={{ maxWidth: 'none' }}>
-      <SheetHead n="A" title="Register data" lede="The atlas renders entirely from this JSON. Forms (the + buttons and Edit in each file) write to it too. Edit here for bulk changes, then Apply to check and redraw. Saving happens from the bar at top right." />
+      <SheetHead n="A" title="Register data" lede="The atlas renders entirely from this JSON. Forms (the + buttons and Edit in each file) write to it too. Edit or paste here for bulk changes, then Apply to check and redraw, or bring in a saved register with Import JSON file. Saving happens from the bar at top right." />
       <div className="ed">
         <div>
           <textarea id="jt" spellCheck={false} aria-label="Register JSON" value={text} onChange={e => set(e.target.value)}
@@ -60,7 +67,8 @@ export function DataSheet({ schema, summary, acts, decode, title, hint }: DataSh
             <button className="btn pri" id="ja" type="button" onClick={apply}>Apply</button>
             <button className="btn" id="jf" type="button" onClick={format}>Format</button>
             <button className="btn" id="jc" type="button" onClick={copy}>Copy JSON</button>
-            {desktop ? <><button className="btn" id="jimp" type="button" onClick={importJSON}>Import JSON file</button><button className="btn" id="jexp" type="button" onClick={exportJSON}>Export JSON file</button></> : null}
+            <button className="btn" id="jimp" type="button" onClick={() => importJSON()}>Import JSON file</button><button className="btn" id="jexp" type="button" onClick={exportJSON}>Export JSON file</button>
+            <input ref={fileIn} type="file" accept=".json,application/json" hidden aria-label="Register JSON file" tabIndex={-1} onChange={async e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importJSON(await f.text()); }} />
             <button className="btn" type="button" onClick={importCSV}>Import CSV</button>
             <button className="btn" id="jr" type="button" onClick={discard}>Discard unsaved changes</button>
             {acts ? acts(msg) : null}

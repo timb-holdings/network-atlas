@@ -8,3 +8,5 @@ html, body, #root { height: 100%; }
 .webfoot { flex: none; padding: 3px 10px; border-top: 1px solid var(--rule); background: var(--sheet); color: var(--muted); font: 400 10px/1.4 var(--mono); }
 .webfoot button, .webmsg button { font: inherit; margin-left: 8px; padding: 1px 6px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); cursor: pointer; }
 .webmsg { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 1000; max-width: 640px; padding: 8px 12px; border: 1px solid #b4471a; background: var(--sheet); color: var(--ink); font: 400 10px/1.5 var(--mono); box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+.webkeep { color: var(--ink); font-weight: 600; cursor: pointer; }
+.webkeep input { margin: 0 4px 0 0; vertical-align: -1px; accent-color: var(--g-deep); }

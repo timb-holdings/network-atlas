@@ -5,6 +5,11 @@
   "license": "MIT",
   "type": "module",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timb-holdings/network-atlas.git"
+  },
+  "homepage": "https://github.com/timb-holdings/network-atlas",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build && node scripts/inline.mjs",

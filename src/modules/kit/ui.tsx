@@ -23,6 +23,15 @@ export interface AtlasCore {
   [k: string]: any;
 }
 
+/** why a parsed file is not this atlas's register, or null when it is: it must be an object holding at
+ *  least one of the lists the register on screen holds, so an unrelated file cannot empty the atlas */
+export function notThisRegister(current: Record<string, any>, o: unknown, name?: string): string | null {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return 'This file holds no register: it is not a JSON object. Nothing applied.';
+  const lists = Object.keys(current).filter(k => Array.isArray(current[k]) && !['history', 'acceptances'].includes(k));
+  if (lists.length && !lists.some(k => Array.isArray((o as Record<string, unknown>)[k]))) return 'This is not ' + (name ? (/^[AEIO]/.test(name) ? 'an ' : 'a ') + name + ' register' : 'a register for this atlas') + ': it has none of ' + lists.slice(0, 5).join(', ') + (lists.length > 5 ? ' and the rest' : '') + '. Nothing applied.';
+  return null;
+}
+
 const CORE_FNS = ['isDirty', 'bust', 'diffLines', 'clone', 'plural', 'fmtD'] as const;
 /** check an engine meets the shell's contract, so a module that drifts fails on opening with a plain message */
 export function asCore(x: unknown, id: string): AtlasCore {

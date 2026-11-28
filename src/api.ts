@@ -1,10 +1,11 @@
 // The backend this page runs on: the browser alone. It stands where the desktop app's Go
 // side would, with the same calls, so the atlas code is the same in both. The register and
-// its sealed revisions are kept in this browser (see store.ts); exports are downloads; nothing
-// is sent anywhere, and the page's Content Security Policy bars it from trying.
+// its sealed revisions live in memory, and in this browser's storage only when "Keep in this
+// browser" is on (see store.ts); exports are downloads; nothing is sent anywhere, and the
+// page's Content Security Policy bars it from trying.
 import type { Client, ClientRef, DiskProtection, Head, ImportResult, Info, Location, Opened, PortfolioEntry, Revision, TrustedKey, VerifyResult } from './types';
 import { ATLAS, SAMPLE } from './atlas';
-import { load, save, type Stored } from './store';
+import { demo, keeping, load, save, setKeeping, type Stored } from './store';
 import { sealOf } from './sha256';
 
 const KEY = ATLAS.id + '.web';
@@ -32,6 +33,12 @@ export async function boot(diff: (before: unknown, after: unknown) => string[]) 
   const client = db.working ? clientOf(clone(db.working)) : base;
   return { client, base, rev: head()?.rev ?? 0 };
 }
+
+/** whether anything would be lost on a refresh: edits or revisions held only in memory */
+export const unkept = () => !keeping() && (db.working != null || db.revisions.length > 0);
+export { demo, keeping };
+/** switch keeping in this browser on (writes what is on screen) or off (forgets what is kept) */
+export async function keep_(on: boolean) { await setKeeping(on, JSON.parse(JSON.stringify(db))); }
 
 /** forget everything this page keeps, and start again from the sample */
 export async function clearAll() { db = { working: null, revisions: [] }; await keep(); }
