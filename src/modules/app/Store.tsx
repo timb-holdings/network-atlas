@@ -93,7 +93,7 @@ function WebChain() {
     : <><span className="bad">✗ Chain broken at revision {chk.broken}</span> <span className="mono-muted">{chk.message}</span></>}</p>;
 }
 
-export function RevisionsSheet({ n = '08' }: { n?: string }) {
+export function RevisionsSheet({ n = '09' }: { n?: string }) {
   const { A, st, changed, save, history, restore, rev, desktop } = useAA();
   const kept = desktop || WEB; // revisions with snapshots you can restore
   const [note, setNote] = useState('');
@@ -103,7 +103,7 @@ export function RevisionsSheet({ n = '08' }: { n?: string }) {
     <div className="page">
       <SheetHead n={n} title="Revisions" lede={'What changed, when. Each save writes a revision of the whole client with its change list' + (kept ? ', sealed, and a full snapshot you can restore.' : '.')} />
       <div className="fig">
-        <Tab n={(n === '08' ? '8' : n) + '.1'} title="Unsaved changes" cap={pend.length ? A.plural(pend.length, 'change') + ' to this atlas since revision ' + rev + '.' : 'Nothing in this atlas has changed since revision ' + rev + '.'} />
+        <Tab n={n.replace(/^0(?=\d)/, '') + '.1'} title="Unsaved changes" cap={pend.length ? A.plural(pend.length, 'change') + ' to this atlas since revision ' + rev + '.' : 'Nothing in this atlas has changed since revision ' + rev + '.'} />
         {pend.length ? <>
           <div className="revnote"><label>Revision note <input type="text" id="revnote" maxLength={140} placeholder="What and why, in a line" value={note} onChange={e => { setNote(e.target.value); st.revnote = e.target.value; }} /></label>{' '}
             <Btn cls="pri" onClick={() => save(note.trim())}>Save revision {rev + 1}</Btn>{' '}
@@ -113,7 +113,7 @@ export function RevisionsSheet({ n = '08' }: { n?: string }) {
       </div>
       <div className="fig">
         {WEB ? <WebChain /> : null}
-        <Tab n={(n === '08' ? '8' : n) + '.2'} title="History" cap={WEB ? 'Newest first. Each revision is sealed with SHA-256 over the register and the seal before it, and kept in this browser.' : 'Newest first. Revisions are of the whole client, so they list changes from every atlas.'} />
+        <Tab n={n.replace(/^0(?=\d)/, '') + '.2'} title="History" cap={WEB ? 'Newest first. Each revision is sealed with SHA-256 over the register and the seal before it, and kept in this browser.' : 'Newest first. Revisions are of the whole client, so they list changes from every atlas.'} />
         {history == null ? <p className="mono-muted">Loading…</p> : history.length ? history.map((r: Any) => (
           <div key={r.rev} className="rev">
             <div className="revh"><b>Rev. {r.rev}</b> · {A.fmtD(String(r.date).slice(0, 10))}{r.by ? ' · ' + r.by : ''}{r.note ? <> · <i>{r.note}</i></> : null} <span className="mono-muted">{A.plural(r.total || 0, 'change')}</span>

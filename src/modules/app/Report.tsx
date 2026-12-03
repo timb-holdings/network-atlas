@@ -8,12 +8,13 @@ import { DepsSheet, FindingsSheet, LifeSheet, OwnSheet, ResSheet } from './Analy
 import { DossierBody } from './Dossier';
 import { Fld, Modal, Sel } from './Forms';
 import { MapSVG } from './MapSheet';
+import { TimeSheet } from './TimeSheet';
 import { REG_TABS, RegTable } from './Register';
 import { AA, SevTag, Tab, Tiles, type Any, type Ctx, useAA, WEB } from './ui';
 
 export const REPORT_SECTIONS: [string, string, boolean][] = [
   ['summary', 'Executive summary', true], ['map', 'Fig. 1 Application map', true], ['deps', 'Dependencies and single points of failure', true], ['life', 'Lifecycle and support', true],
-  ['res', 'Resilience fit', true], ['own', 'Owners, vendors and cost', true], ['findings', 'Findings', true], ['register', 'Register tables', true], ['dossiers', 'Application files', true], ['history', 'Revision history', true]];
+  ['res', 'Resilience fit', true], ['own', 'Owners, vendors and cost', true], ['findings', 'Findings', true], ['time', 'TIME quadrant', true], ['register', 'Register tables', true], ['dossiers', 'Application files', true], ['history', 'Revision history', true]];
 
 /** the fonts, inlined, so a report opened from a file or printed headless looks the same */
 let fontCSS: string | null = null;
@@ -119,6 +120,7 @@ export async function buildReport(ctx: Ctx, opts: { scope: string; sections: str
       else if (s[0] === 'res') body.push('<section class="rsec">' + off(<ResSheet />) + '</section>');
       else if (s[0] === 'own') body.push('<section class="rsec">' + off(<OwnSheet />) + '</section>');
       else if (s[0] === 'findings') body.push('<section class="rsec">' + off(<FindingsSheet />) + '</section>');
+      else if (s[0] === 'time') body.push('<section class="rsec">' + off(<TimeSheet />) + '</section>');
       else if (s[0] === 'register') {
         body.push('<section class="rsec"><div class="page"><div class="sheethd"><div class="sn">SHEET 02</div><h1>Register</h1></div>' +
           REG_TABS.map((t, i) => '<div class="fig">' + off(<><Tab n={'2.' + (i + 1)} title={t[1]} /><RegTable which={t[0]} /></>) + '</div>').join('') + '</div></section>');

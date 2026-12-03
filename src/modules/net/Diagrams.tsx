@@ -5,6 +5,7 @@
 // arrow, checked against the firewall rules. Both carry a title block with the review
 // and sign-off, and both export on their own as PDF or SVG.
 import { Fragment, type ReactNode } from 'react';
+import { Net3DFig } from './Figures3D';
 import { Glyph, Icon, ICON_GROUPS } from './icons';
 import { Btn, Lnk, Page, Ref, Refs, SevTag, SHEET_NO, SortTable, Tab, useAA, type Any, type Col } from './ui';
 
@@ -375,14 +376,16 @@ export function NetDiagramSheet({ view }: { view: React.RefObject<HTMLDivElement
       {print ? null : <div className="mapbar bar">
         {A.DB.sites.length ? <label className="fl inl"><span>View</span><select id="ndview" value={v} onChange={e => { st.ndSite = e.target.value; st.sel = null; redraw(); }}>{ndViews(A).map(o => <option key={o[0]} value={o[0]}>{o[1]}</option>)}</select></label> : null}
         {site ? <Btn cls="sm" onClick={() => { st.ndSite = '__sites'; redraw(); }}>← Sites overview</Btn> : null}
-        {!v ? <label className="chk"><input type="checkbox" checked={!!st.ndAll} onChange={e => { st.ndAll = e.target.checked; redraw(); }} /> List every host</label> : null}
+        {!v && !st.nd3d ? <label className="chk"><input type="checkbox" checked={!!st.ndAll} onChange={e => { st.ndAll = e.target.checked; redraw(); }} /> List every host</label> : null}
+        <span className="seg" role="group" aria-label="Drawing"><Btn cls={'sm' + (st.nd3d ? '' : ' pri')} onClick={() => { st.nd3d = false; redraw(); }}>2D</Btn><Btn cls={'sm' + (st.nd3d ? ' pri' : '')} onClick={() => { st.nd3d = true; redraw(); }}>3D</Btn></span>
         <span className="tabsp" /><Btn cls="sm" onClick={() => exportDialog('d:net:pdf')}>Export diagram</Btn></div>}
+      {st.nd3d && !print ? <Net3DFig site={site} /> : null}
       {v === '__sites' ? <>
-        <div className="fig"><div className="ndwrap"><SitesSVG hostW={hostW} /></div></div>
+        {st.nd3d && !print ? null : <div className="fig"><div className="ndwrap"><SitesSVG hostW={hostW} /></div></div>}
         <div className="fig"><Tab n="2.2" title="Sites" cap={'What each site holds. The ' + SN + ' column counts hosts in scope.'} /><SiteTable /></div>
         <div className="fig"><Tab n="2.3" title="Links between sites" cap="Circuits the register records, and links inferred where devices at two sites are joined but no site link is recorded. An inferred link is one to record." /><SiteLinkTable /></div>
       </> : <>
-        <div className="fig"><div className="ndwrap"><NetDiagramSVG hostW={hostW} all={!!st.ndAll || !!print} site={site} /></div><IconKey /></div>
+        {st.nd3d && !print ? null : <div className="fig"><div className="ndwrap"><NetDiagramSVG hostW={hostW} all={!!st.ndAll || !!print} site={site} /></div><IconKey /></div>}
         <div className="fig"><Tab n="2.2" title={'Connections across the ' + SN + ' boundary' + (site ? ' at ' + sname : '')} cap={<>{A.plural(nIn, 'connection')} in and {nOut} out{site ? ' that start or end at this site' : ''}, worked out from the firewall rules in order. Each should carry a business need (PCI DSS 1.2.5) and be no wider than it must be (1.3.1, 1.3.2).</>} /><CrossingTable site={site} /></div>
         <div className="fig"><Tab n="2.3" title="Devices" cap={site ? 'The devices at this site, or with an interface on one of its networks.' : 'What each device is, where it sits, and when its configuration was last reviewed.'} /><DeviceTable ids={L ? L.devs.map((d: Any) => d.id) : undefined} /></div>
       </>}

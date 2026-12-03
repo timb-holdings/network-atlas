@@ -79,6 +79,8 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
   const [, force] = useReducer((x: number) => x + 1, 0);
   const [form, setForm] = useState<Form>(null);
   const [flashMsg, setFlash] = useState<{ t: string; k?: string } | null>(null);
+  // the last hand-over of the register to the client failed: the edits on screen are not in the client yet
+  const [syncErr, setSyncErr] = useState('');
   const [history, setHistory] = useState<Revision[] | null>(null);
   const [menu, setMenu] = useState(false);
   const [q, setQ] = useState('');
@@ -86,7 +88,7 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
   const own = useRef<Client | null>(null); // the client the module itself produced by its last sync
   const live = useRef(client); live.current = client;
   const meta0 = useRef<{ revision: Any; updated: Any }>({ revision: 1, updated: '' });
-  const syncing = useRef<{ timer: number | null; seq: number; pending: Promise<Client> | null }>({ timer: null, seq: 0, pending: null });
+  const syncing = useRef<{ timer: number | null; seq: number; pending: Promise<Client> | null; failed: boolean }>({ timer: null, seq: 0, pending: null, failed: false });
   const desktop = inDesktop();
 
   // the register, from the client and from the last saved client (the base the changes are counted against)
@@ -182,11 +184,11 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
       const reg = A.clone(A.DB); reg.meta.revision = meta0.current.revision; reg.meta.updated = meta0.current.updated; delete reg.history;
       const p = api().ModuleSync(cfg.id, JSON.stringify(live.current), JSON.stringify(reg)).then(js => {
         const c: Client = JSON.parse(js);
-        if (seq === s.seq) { own.current = c; setClient(c); }
+        if (seq === s.seq) { own.current = c; setClient(c); s.failed = false; setSyncErr(''); }
         api().TakeMatches?.().then(m => { if (m && m.length) setFlash({ t: 'Joined by name to a record another atlas holds: ' + m.slice(0, 3).join('; ') + (m.length > 3 ? '; and ' + (m.length - 3) + ' more' : '') + '. If that is a different person or system, rename it here.', k: 'ok' }); }).catch(() => undefined);
         return c;
       });
-      p.catch(e => { onError(e); }).finally(() => { if (s.pending === p) s.pending = null; });
+      p.catch(e => { if (seq === s.seq) { s.failed = true; setSyncErr(e instanceof Error ? e.message : String(e)); } onError(e); }).finally(() => { if (s.pending === p) s.pending = null; });
       s.pending = p; return p;
     };
     if (now) return run();
@@ -212,7 +214,10 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
         if (!A.isDirty()) return;
         try {
           if (cfg.beforeSave) { cfg.beforeSave(A); A.bust(); }
-          const p = cfg.beforeSave || syncing.current.timer || syncing.current.pending ? await (sync(true) as Promise<Client>) : live.current;
+          // hand the register over first whenever the last hand-over is pending or failed, so a save
+          // never writes a client that is missing the edits on screen; if it fails again, nothing is saved
+          const s = syncing.current;
+          const p = cfg.beforeSave || s.timer || s.pending || s.failed ? await (sync(true) as Promise<Client>) : live.current;
           await onSave(note, p); st.revnote = '';
         } catch (e) { onError(e); }
       },
@@ -303,7 +308,8 @@ export function Shell({ cfg, client, base, rev, setClient, onSave, onRestore, on
           {cfg.views.map(v => <a key={v[0]} href="#view" data-v={v[0]} aria-current={st.view === v[0] ? 'page' : undefined} onClick={e => { e.preventDefault(); ctx.go(v[0]); }}><b>{v[1]}</b>{v[2]}</a>)}
           <span className="tabsp" />
           <span className="savebar" id="savebar">
-            {flashMsg ? <span className={flashMsg.k === 'err' ? 'bad' : 'good'}>{flashMsg.t}</span>
+            {syncErr ? <><span className="bad" role="alert" title={syncErr}>● Edits not taken into the client: {syncErr.length > 160 ? syncErr.slice(0, 160) + '…' : syncErr}</span> <button className="btn sm" type="button" onClick={() => { sync(true)?.catch(() => undefined); }}>Try again</button></>
+              : flashMsg ? <span className={flashMsg.k === 'err' ? 'bad' : 'good'}>{flashMsg.t}</span>
               : pasted ? <><span className="bad">● JSON on the Data sheet not applied yet</span> <button className="btn pri" type="button" onClick={applyPasted}>Apply it</button></>
               : !dirty ? <span className="mono-muted">Rev. {rev} saved</span>
                 : <><span className="bad">● {A.plural(nPend, 'unsaved change')}</span> <button className="btn pri" type="button" onClick={() => ctx.save((st.revnote || '').trim())}>Save revision {rev + 1}</button></>}

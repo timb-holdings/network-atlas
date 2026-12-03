@@ -2,6 +2,7 @@
 // sensor coverage, deception and findings. Every figure is worked out by the engine
 // from the register; the Lovable workbench this grew from only replayed recorded runs.
 import { Fragment, type ReactNode } from 'react';
+import { Risk3DFig } from './Figures3D';
 import { AccLine, Bar, Btn, CovTag, Fig, Page, PrivTag, Ref, Refs, SevTag, SHEET_NO, SortTable, Tab, Tiles, TrustTag, useAA, type Any } from './ui';
 
 const muted = (t: ReactNode) => <span className="mono-muted">{t}</span>;
@@ -105,6 +106,7 @@ export function PathSheet() {
           ['c', 'Avoiding decoys', 'r', x => x.cleanHops ?? 99, x => x.cleanHops ?? muted('Blocked')], ['t', 'First tripwire', 'r', x => x.tripwire ?? 99, x => x.tripwire == null ? <span className="bad">None</span> : 'hop ' + x.tripwire],
           ['n', 'Hosts taken', 'r', x => x.taken, x => x.taken - 1]]} rows={all} rowAttrs={x => ({ id: x.o.id })} />
         {print || all.length ? null : <p className="mono-muted">No footholds or objectives yet.</p>}</div>
+      <Risk3DFig />
     </Page>);
 }
 function PrivNote({ id }: { id: string }) { const { A } = useAA(); const p = A.obj(id); return p ? <span className="mono-muted"> ({A.PRIV_NAME[p.privilege] || p.privilege}{p.honey ? ', honey' : ''})</span> : null; }
